@@ -1,0 +1,11 @@
+[
+ ["Cogranne, Giboulot & Bas (2020) • ALASKA-2 challenge","https://doi.org/10.1109/WIFS49906.2020.9360896"],
+ ["ALASKA2 • Official competition data and rules","https://www.kaggle.com/competitions/alaska2-image-steganalysis/data"],
+ ["Huiskes & Lew (2008) • MIR Flickr Retrieval Evaluation","https://press.liacs.nl/mirflickr/"],
+ ["Holub & Fridrich (2015) • Low-complexity features using undecimated DCT","https://doi.org/10.1109/TIFS.2014.2364918"],
+ ["Holub & Fridrich (2015) • Phase-aware projection model","https://ws.binghamton.edu/fridrich/Research/PHARM_05.pdf"],
+ ["Giboulot et al. (2020) • Cover-source mismatch","https://doi.org/10.1016/j.image.2020.115888"],
+ ["Xu (2020) • ALASKA2 winning approach","https://www.kaggle.com/competitions/alaska2-image-steganalysis/writeups/guanshuo-xu-1st-place-solution"],
+ ["conseal • Simulator documentation","https://conseal.readthedocs.io/en/latest/reference/jpeg.html"],
+ ["scikit-image • Public-domain demonstration photographs","https://scikit-image.org/docs/stable/api/skimage.data.html"]
+]

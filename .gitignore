@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+.cache/
+data/
+runs/
+*.zip
+*.tgz
+.ipynb_checkpoints/
+kaggle.json
+.env
+
+# Local evidence and case exports
+*.case.json
+*-report.json
+*-EV-*.json

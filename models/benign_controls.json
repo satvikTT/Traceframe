@@ -1,0 +1,20 @@
+{
+  "original": {
+    "photos": 2598,
+    "flagged": 121,
+    "alert_rate": 0.04657428791377983,
+    "new_flags": 0
+  },
+  "resaved_q95": {
+    "photos": 2598,
+    "flagged": 171,
+    "alert_rate": 0.06581986143187067,
+    "new_flags": 74
+  },
+  "center_crop_120_to_128_q95": {
+    "photos": 2598,
+    "flagged": 33,
+    "alert_rate": 0.012702078521939953,
+    "new_flags": 31
+  }
+}

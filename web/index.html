@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Traceframe • Forensic workspace</title>
+<style>/*STYLE*/</style></head>
+<body>
+<button id="veil" data-do="side" aria-label="Close menu"></button>
+<aside id="side"></aside>
+<div id="body">
+<header id="header"></header>
+<main><div id="message" role="status" hidden></div>
+<section id="app"></section>
+<section hidden id="results">
+<div class="intro"><div><h1>Detection results</h1><p id="setDescription"></p></div><button class="btn" id="metrics">Save metrics ↓</button></div>
+<div id="totals"></div>
+<div class="two">
+<article class="panel box"><h2>Does the model beat chance?</h2><p>The curve compares detection and false alarms at every threshold. The dotted diagonal shows random ranking.</p><div id="roc"></div><div class="keys"><span>Selected model</span><span>DCT counts</span></div><p id="meaning"></p></article>
+<article class="panel box"><h2>False alarm budget</h2><p>Choose the share of original validation images you are willing to flag. See the effect on unseen test photos.</p>
+<div class="seg budget" id="budgets"></div><div id="effects"></div><div class="note" id="baseRate"></div></article>
+</div>
+<article class="panel box spaced"><h2>What if both files show the same photo?</h2><p id="pairedResult"></p><div id="wins"></div></article>
+<div class="two">
+<article class="panel box"><h2>Breakdown by method</h2><p>Each row compares one modification method with the same test originals. Recall follows the selected budget.</p><div id="methods"></div></article>
+<article class="panel box"><h2>Model comparison</h2><p>Validation AUC determined which model runs in the inspector. Test scores were computed after that choice.</p><div id="models"></div></article>
+</div>
+<article class="panel box spaced" id="stress" hidden><h2>Can ordinary editing trigger an alert?</h2><p>These files came from the same held-out originals. No simulator was applied. All three runs use the fixed 5% validation budget.</p><div id="benign"></div><p>Some files switched from below threshold to flagged, even after saving at the same JPEG quality. Matching the quantization table alone cannot guarantee a comparable source.</p></article>
+<article class="panel box"><h2>Can the detector recognize an unseen method?</h2><p>Each run leaves one method out of both training and validation, then tests the full linear model on that method and untouched originals.</p><div id="transfer"></div></article>
+</section>
+<section hidden id="research">
+<div class="intro"><div><h1>Research notes</h1><p>How to interpret this experiment and reproduce it.</p></div></div>
+<article class="panel paper">
+<h2>Where would a hidden signal appear?</h2>
+<p>JPEG encodes brightness in blocks of 8 × 8 pixels. A discrete cosine transform (DCT) separates each block into an average and 63 patterns of varying frequencies. Compression rounds these values to integers. Changing some integers by one can leave the picture looking almost identical.</p>
+<p>In the demo inspector, switch from the original to a simulated version. The map shows exactly how many brightness coefficients differ in each block. A trusted copy makes that comparison possible. A difference by itself cannot establish why a file changed.</p>
+<h2>What did we test?</h2>
+<p id="protocol"></p><div id="parts"></div>
+<p>J-MiPOD models how detectable changes would be statistically. J-UNIWARD uses wavelet residuals to estimate distortion. UERD estimates distortion from block and frequency information. The simulators reproduce change patterns without storing a readable message.</p>
+<h2>How does single-file screening work?</h2>
+<p>The first 252 features count coefficient magnitudes by frequency. Another 252 repeat the measurement on a grid shifted four pixels in both directions. The remaining 456 measure local pixel differences by position within the block, using a floating-point reconstruction. The model never sees filenames, file size, EXIF data or the trusted reference.</p>
+<p>The linear models learn a weighted sum. The neural model adds a 32-unit hidden layer and penalizes assigning a lower score to a modified file than to its original. The training loop uses photo groups. Validation AUC determines model selection, then validation originals set the cutoff.</p>
+<h2>What is still unknown?</h2>
+<p>Changing the camera, resizing, recompressing, using different JPEG tables or embedding in color channels can change the statistics. The inspector declines to classify unsupported block grids and quantization tables. Even a matching image may come from a different source. Scores are screening signals. No part of this study proves malicious intent or recovers messages.</p>
+<h2>Research trail</h2><div id="reading"></div>
+</article></section>
+</main>
+</div>
+<input hidden type="file" multiple id="file" accept="image/jpeg,.jpeg,.jpg">
+<input hidden type="file" id="ref" accept="image/jpeg,.jpeg,.jpg">
+<input hidden type="file" id="font" accept=".woff2,.otf,.ttf,.woff">
+<input hidden type="file" id="restore" accept=".json">
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div id="toast" role="status" hidden></div>
+<div id="drop">Drop JPEGs to add evidence</div>
+<div id="progress" hidden></div>
+<section id="print"></section>
+<script id="workerCode" type="text/plain">/*ENGINE*/</script>
+<script id="payload" type="application/json">/*PAYLOAD*/</script>
+<script>/*UI*/</script>
+<!-- /*NOTICES*/ -->
+</body></html>

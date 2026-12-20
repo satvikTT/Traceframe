@@ -1,0 +1,4 @@
+* text=auto
+*.csv -text
+*.jpg binary
+*.ttf binary
