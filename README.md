@@ -1,59 +1,74 @@
 # Traceframe
 
-**An offline case workspace for JPEG steganalysis, with a reproducible Python experiment.**
+**JPEG steganalysis and digital forensics in your browser**
 
-Can a model spot data-hiding patterns when an image looks unchanged? Traceframe reads JPEG brightness coefficients, scores a file independently and optionally compares it with a trusted original. File analysis runs locally.
+In the astronaut demo, 996 JPEG coefficients change while the photo looks almost identical. Traceframe lets you inspect those changes block by block and test what a machine learning model can detect from the image alone.
 
-[Install and reproduce](REPRODUCE.md) · [Research and results](RESEARCH.md) · [Interview walkthrough](INTERVIEW.md) · [Attribution](NOTICES.md)
+[![Open live demo](assets/demo.svg)](https://satviktt.github.io/Traceframe/) &nbsp; [Research findings](RESEARCH.md) · [Reproduce the study](REPRODUCE.md) · [Credits](NOTICES.md)
 
-## Open the dashboard
+[![Case TF-0241 with 16 sample files, two flags and a JPEG block map](assets/home.png)](https://satviktt.github.io/Traceframe/)
 
-Open **docs/index.html** directly in Chrome or Edge. This single file contains the inspector, model, 16 demonstration JPEGs, case tools, charts and fonts. The example case and the 80,000-file research experiment are separate.
+## Investigate a sample in one minute
 
-1. **Overview** opens case TF-0241. The dashboard processes four photographs and their three simulated variants. Select a bar or register row to change the highlighted JPEG. On a phone, tap the row to inspect the file directly. Use the arrow at the end of a row to open the full inspector.
-2. **JPEG inspector** opens on EV-001, the J-UNIWARD astronaut example. Compare it with Original. The simulation changed 996 coefficients across 205 blocks. Hover, tap or use the arrow keys to inspect individual blocks.
-3. **False alarm budget** controls the entire case. EV-001 is in the 93.6th percentile. At 10% the demo flags it. Change to 5% and the same bytes fall below the cutoff. A new case starts at 5%. Model validation has a separate control for exploring measured test errors.
-4. **Review queue** lists flagged and unsupported files awaiting review. Edit an examiner note, then mark the review complete. That records a workflow decision. The score and model decision remain available in the inspector and report.
-5. **Reports** supports print or Save as PDF and JSON export. Use Settings to set the analyst name before working. The default profile is a demonstration identity.
+1. Open the [dashboard](https://satviktt.github.io/Traceframe/) and select **JPEG inspector**. The first file, **EV-001**, is a J-UNIWARD simulation.
+2. Switch between **Original** and **J-UNIWARD**. Select a square on the heatmap to locate the corresponding 8 × 8 block in the photograph.
+3. Change the **false alarm budget** from 10% to 5%. The file stays at the 93.6th percentile, while the cutoff rises from the 90th to the 95th percentile. The flag disappears.
 
-## Open a separate case
+![JPEG inspector showing the selected image, the map of 996 changes and its 93.6th percentile score](assets/inspect.png)
 
-Select **Active case → Create case** to set a case ID and title, or use **Add evidence** while viewing the demo to open an independent case automatically. Select one or several authorized JPEG files, or drop them into the window. Import limits are 16 MiB and 12.6 megapixels per file and 64 MiB of combined evidence and references per case. The inspector accepts an optional same-size reference JPEG with matching luminance quantization. Confirm separately that it is an authentic copy of the same scene.
+The model scores each JPEG independently. The percentile tells you how many validation originals scored lower. The heatmap uses a reference image to count exact differences. Ordinary edits can also produce differences.
 
-Files stay in tab memory. **Save the case archive before closing or reloading.** Open the case switcher or Export report menu to save a local .case.json archive. It includes the original images, references, recorded hashes, notes and log in readable form. Treat it as sensitive evidence. A standard JSON report excludes image bytes. Reopening an archive verifies file hashes against that archive, then reruns analysis with the current model. An archive can itself be edited. Keep a separate trusted acquisition record and originals. The session log does not provide a certified chain of custody.
+## What the experiment found
 
-The dashboard displays up to 16 adjacent bars around the selected evidence ID. Mini charts show the latest available file sizes, model percentiles, changed block counts and cumulative hashes for up to 16 items. A striped bar means the model cannot score that file. With a reference, the block chart groups the number of changes per block. Otherwise it shows nonzero AC density. Neither view establishes what caused an edit.
+![Python 3.12, NumPy, scikit-learn and JavaScript](assets/stack.svg)
 
-Use **Ctrl K** or **Command K** to find a file, hash, note or evidence ID. The Activity log records imports, threshold changes, review actions and report preparation in UTC.
+The benchmark uses **20,000 MIRFLICKR photographs**. Each supplied a reference and three simulated variants, one each for J-MiPOD, J-UNIWARD and UERD. These 80,000 JPEGs contain simulated embedding traces without recoverable messages. The 16 dashboard examples are separate.
 
-## Typography
+All images from a given photographer stayed in one partition. The split contained 59,500 training files, 10,108 validation files and 10,392 test files.
 
-The display style checks for locally installed Glinken or Birthhold and falls back to the bundled Anton typeface. Use **Settings → Load licensed font** to load a TTF, OTF, WOFF or WOFF2 file for this session. DM Sans is bundled for labels and tables. The app never sends evidence or font data to a server.
+| Detector | Validation ROC AUC | Test ROC AUC |
+| --- | ---: | ---: |
+| DCT histogram baseline | 0.5169 | 0.5181 |
+| **Linear discriminant model with 960 features** | **0.5705** | **0.5739** |
+| Paired neural network | 0.5701 | 0.5728 |
 
-## Evidence at a glance
+The selected model combines frequency counts, a shifted JPEG grid and local residual statistics. Its test AUC rose by 0.0558 over the baseline. When the scene stayed fixed, the modified image scored higher in **5,569 of 7,794 matched pairs (71.45%)**. That figure measures paired ranking, not single-image accuracy.
 
-| Measure | Result |
-| --- | ---: |
-| Controlled dataset | 20,000 photos, 80,000 JPEG files |
-| Training / validation / test files | 59,500 / 10,108 / 10,392 |
-| Distinct photographers across all splits | 8,683 |
-| Features per file | 960 |
-| Histogram baseline, test ROC AUC | 0.5181 |
-| Selected linear detector, test ROC AUC | 0.5739 |
-| Paired neural network, test ROC AUC | 0.5728 |
-| Modified version ranked above its own original | 5,569 of 7,794 pairs (71.45%) |
-| Recall at the default cutoff | 6.84% |
-| False alarm rate on test originals | 4.66% |
+> **Operational limits**  
+> At the default 5% validation false alarm budget the model detected 533 of 7,794 modifications (6.84%) and flagged 121 of 2,598 originals (4.66%). Resaving the originals at the same JPEG quality raised the false alarm rate to 6.58%. These results support research and manual inspection. A score alone cannot establish intent or clear a file.
 
-**What this means.** The model learns a weak signal. Comparing versions of one photograph is easier than ranking unrelated files. At its default cutoff the detector misses most modifications. Use this prototype to study statistical detection and forensic error rates. A low score cannot clear a file. A high score cannot establish intent.
+[Read the full study](RESEARCH.md) · [Inspect the test scores](models/test_scores.csv) · [Review the feature extractor](traceframe/features.py)
 
-## Experiment design
+## Run locally
 
-The study uses MIRFLICKR-25K photos with simulated J-MiPOD, J-UNIWARD and UERD changes generated with conseal. No recoverable message is embedded. Photos belonging to one recorded owner stay together. Only luminance DCT values and the luminance quantization table enter the model. The released weights cover a 16 × 16 block grid and the standard quality-95 brightness table. Unsupported inputs retain block inspection and optional reference comparison.
+Open [`docs/index.html`](docs/index.html) from a downloaded copy in Chrome or Edge. The bundled page contains the model, examples, charts and fonts. No server or Python setup is required for the dashboard.
 
-The training pipeline can also read [ALASKA2](https://www.kaggle.com/competitions/alaska2-image-steganalysis/data). Metrics in this release are for the separate MIRFLICKR simulation. See the [reproduction guide](REPRODUCE.md) for both workflows.
+To run the Python inspector and audit the published results on Windows, use PowerShell in the repository root.
 
-## Repository map
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe inspect_jpeg.py samples\astronaut-JUNIWARD.jpg --reference samples\astronaut-Cover.jpg
+.\.venv\Scripts\python.exe tools\audit_results.py
+```
+
+The audit uses the included predictions and split manifest. See [REPRODUCE.md](REPRODUCE.md) for training from source photographs, tests and browser verification.
+
+<details>
+<summary><strong>Inspect your own files and preserve a case</strong></summary>
+
+Use **Add evidence** to start a separate case from the demo. Review the analyst name in **Settings**. Files are processed locally in tab memory. The app accepts up to 16 MiB and 12.6 megapixels per JPEG, with a combined case limit of 64 MiB including references.
+
+The released model expects a 16 × 16 luminance block grid and the standard quality-95 luminance table. Unsupported JPEGs remain available for block inspection and comparison. Preserve the original bytes. Recompression can change the evidence.
+
+Use **Review queue** to record notes and review flagged or unscored files. Use **Reports** to print or save a PDF, or export JSON without image bytes.
+
+**Save a case archive before closing or reloading.** Archives include the original bytes, references, notes and recorded hashes. Keep them outside the repository. Traceframe checks SHA-256 hashes on reopening. The archive and log are editable, so maintain a separate trusted acquisition record.
+
+</details>
+
+<details>
+<summary><strong>Repository map</strong></summary>
 
 | Path | Purpose |
 | --- | --- |
@@ -69,3 +84,5 @@ The training pipeline can also read [ALASKA2](https://www.kaggle.com/competition
 | `tests/` | Numerical, data integrity, inference and release checks |
 
 This defensive research prototype does not recover hidden messages, identify a particular algorithm from an upload, inspect chroma-only changes or verify authenticity. Public-domain demonstration pictures are included. The source research collection stays with the original provider.
+
+</details>
